@@ -1,0 +1,47 @@
+@import "tailwindcss";
+
+@custom-variant dark (&:where(.dark, .dark *));
+
+@theme {
+  --color-brand: #7C3AED;
+  --color-brand-50: #F5F3FF;
+  --color-brand-100: #EDE9FE;
+  --color-brand-200: #DDD6FE;
+  --color-brand-600: #7C3AED;
+  --color-brand-700: #6D28D9;
+  --color-sky: #38BDF8;
+  --color-mint: #34D399;
+  --color-sun: #FBBF24;
+  --color-bubble: #F472B6;
+  --color-ink: #111827;
+  --color-paper: #F8FAFC;
+  --font-sans: ui-rounded, "SF Pro Rounded", "Nunito", "Segoe UI", system-ui, -apple-system, Roboto, sans-serif;
+  --radius-xl2: 1.25rem;
+}
+
+html { -webkit-tap-highlight-color: transparent; font-size: calc(16px * var(--text-scale, 1)); }
+body { @apply bg-paper text-ink antialiased; font-family: var(--font-sans); overscroll-behavior-y: none; }
+.dark body { @apply bg-ink text-slate-100; }
+
+@utility card { @apply rounded-3xl bg-white shadow-[0_6px_24px_-12px_rgba(76,29,149,0.25)] ring-1 ring-slate-900/5 dark:bg-slate-800 dark:ring-white/10; }
+@utility btn { @apply inline-flex items-center justify-center gap-2 rounded-2xl px-5 py-3 font-bold transition active:scale-[0.97] disabled:opacity-50 disabled:active:scale-100 select-none; }
+@utility btn-primary { @apply btn bg-brand text-white shadow-[0_4px_0_0_#5B21B6] hover:bg-brand-700; }
+@utility btn-secondary { @apply btn bg-brand-100 text-brand-700 shadow-[0_4px_0_0_#DDD6FE] dark:bg-slate-700 dark:text-brand-200 dark:shadow-[0_4px_0_0_#334155]; }
+@utility btn-ghost { @apply btn bg-transparent text-slate-600 hover:bg-slate-100 dark:text-slate-300 dark:hover:bg-slate-700; }
+@utility btn-success { @apply btn bg-mint text-white shadow-[0_4px_0_0_#059669]; }
+@utility btn-danger { @apply btn bg-rose-500 text-white shadow-[0_4px_0_0_#BE123C]; }
+@utility input { @apply w-full rounded-2xl border-2 border-slate-200 bg-white px-4 py-3 text-base outline-none transition focus:border-brand dark:border-slate-600 dark:bg-slate-900; }
+@utility chip { @apply inline-flex items-center gap-1 rounded-full px-3 py-1 text-xs font-bold; }
+@utility label { @apply mb-1 block text-sm font-bold text-slate-600 dark:text-slate-300; }
+@utility h1 { @apply text-2xl font-black tracking-tight; }
+@utility h2 { @apply text-lg font-extrabold; }
+@utility muted { @apply text-slate-500 dark:text-slate-400; }
+
+.bg-quest { background: radial-gradient(1200px 600px at 10% -10%, #EDE9FE 0%, transparent 60%), radial-gradient(900px 500px at 110% 10%, #E0F2FE 0%, transparent 55%), #F8FAFC; }
+.dark .bg-quest { background: radial-gradient(1200px 600px at 10% -10%, #2E1065 0%, transparent 60%), radial-gradient(900px 500px at 110% 10%, #0C4A6E 0%, transparent 55%), #111827; }
+.pb-safe { padding-bottom: calc(env(safe-area-inset-bottom) + 5.5rem); }
+.no-scrollbar::-webkit-scrollbar { display: none; }
+.no-scrollbar { scrollbar-width: none; }
+
+@media (prefers-reduced-motion: reduce) { * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; } }
+.reduce-motion * { animation-duration: 0.01ms !important; transition-duration: 0.01ms !important; }
