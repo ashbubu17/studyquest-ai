@@ -2,6 +2,8 @@
 
 **Learn · Play · Compete · Level Up** — a mobile-first learning platform for Malaysian students, with step-by-step lessons, adaptive practice, spaced revision, real-time quiz battles, mini-games and six original animated companions.
 
+> **New here? Read [EASY-SETUP.md](EASY-SETUP.md) — run it online with no installing.**
+
 > **Status:** working platform with complete Form 2 *structure* and full lessons for the first chapter/module of each Form 2 subject. All other levels are registered and clearly labelled "coming soon". See [docs/STATUS.md](docs/STATUS.md) for an honest list of what is done, partial and not done.
 
 ## What's inside
