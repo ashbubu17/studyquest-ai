@@ -12,7 +12,7 @@ You don't need to install anything. You'll use two free websites, and at the end
 2. Click **New project**. Give it a name (e.g. `studyquest`), make up a database password (save it somewhere), pick region **Singapore**, click **Create**. Wait ~2 minutes.
 3. Left menu → **SQL Editor** → **New query**.
 4. Open this file on GitHub: `supabase/setup-all.sql` → click the **Copy raw file** button (two-squares icon, top right of the file).
-5. Paste it into the SQL Editor and click **Run**. Wait until it says **Success**.
+5. Paste it into the SQL Editor and click **Run**. If a "Potential issues detected" box appears, click **Run without RLS** — the script enables Row Level Security on every table itself. Wait until it says **Success**.
 6. Left menu → **Authentication** → **Sign In / Providers** → **Email** → turn **OFF "Confirm email"** → **Save**.
 7. Left menu → **Project Settings** → **API** (or **Data API**). Keep this tab open — you need two values:
    - **Project URL** (looks like `https://abcdxyz.supabase.co`)
@@ -42,6 +42,9 @@ You don't need to install anything. You'll use two free websites, and at the end
 4. On a phone, open the link and choose **Add to Home Screen** to install it like an app.
 
 ---
+
+### The app just keeps loading after I log in
+Your database was set up with an older version of `setup-all.sql`. In Supabase → **SQL Editor** → **New query**, paste the contents of `supabase/fix-api-grants.sql` from GitHub, click **Run**, then refresh the app. (Newer Supabase projects don't give signed-in users table access automatically; this file grants it. Row Level Security still controls which rows each user sees.)
 
 ### What doesn't work yet with this easy setup
 - **Guardian password reset** and the **helper chat server** need one extra step (deploying "Edge Functions" with a terminal — see `docs/DEPLOYMENT.md`). Everything else works: lessons, tests, games, friends, leaderboards, multiplayer, guardian dashboard, admin.

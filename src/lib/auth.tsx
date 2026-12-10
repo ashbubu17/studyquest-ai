@@ -9,6 +9,8 @@ interface AuthState {
   session: Session | null;
   profile: Profile | null;
   student: StudentProfile | null;
+  /** Set when signed in but the profile could not be loaded (e.g. server misconfigured). */
+  profileError: string | null;
   refresh: () => Promise<void>;
   signIn: (username: string, password: string, remember: boolean) => Promise<void>;
   signUp: (p: { username: string; password: string; displayName: string; role: 'student' | 'guardian'; levelId?: string; language?: 'ms' | 'en'; avatar: Avatar; ageBand?: string }) => Promise<void>;
@@ -27,26 +29,38 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   const [session, setSession] = useState<Session | null>(null);
   const [profile, setProfile] = useState<Profile | null>(null);
   const [student, setStudent] = useState<StudentProfile | null>(null);
+  const [profileError, setProfileError] = useState<string | null>(null);
 
   const load = useCallback(async (s: Session | null) => {
+    setProfileError(null);
     if (!s) { setProfile(null); setStudent(null); return; }
     const uid = s.user.id;
-    const [{ data: p }, { data: sp }] = await Promise.all([
-      supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
-      supabase.from('student_profiles').select('*').eq('id', uid).maybeSingle(),
-    ]);
+    let p: unknown = null, sp: unknown = null, err: string | null = null;
+    try {
+      const [rp, rsp] = await Promise.all([
+        supabase.from('profiles').select('*').eq('id', uid).maybeSingle(),
+        supabase.from('student_profiles').select('*').eq('id', uid).maybeSingle(),
+      ]);
+      p = rp.data; sp = rsp.data; err = rp.error?.message ?? null;
+      if (!p && !err) err = 'Your account profile was not found on the server.';
+    } catch (e) { err = (e as Error).message; }
     if (p) { setProfile(p as Profile); localStorage.setItem('sq-profile-cache', JSON.stringify({ p, sp })); }
     else {
       // Offline start: fall back to the last profile this device saw for this user.
       const cached = JSON.parse(localStorage.getItem('sq-profile-cache') ?? 'null');
       if (cached?.p?.id === uid) { setProfile(cached.p); setStudent(cached.sp ? { ...cached.sp, settings: { ...DEFAULT_SETTINGS, ...cached.sp.settings } } : null); return; }
+      setProfileError(err ?? 'Could not load your profile.');
+      return;
     }
     setStudent(sp ? { ...(sp as StudentProfile), settings: { ...DEFAULT_SETTINGS, ...(sp as StudentProfile).settings } } : null);
   }, []);
 
   useEffect(() => {
     if (!isConfigured) { setLoading(false); return; }
-    supabase.auth.getSession().then(async ({ data }) => { setSession(data.session); await load(data.session); setLoading(false); });
+    supabase.auth.getSession()
+      .then(async ({ data }) => { setSession(data.session); await load(data.session); })
+      .catch((e) => setProfileError((e as Error).message))
+      .finally(() => setLoading(false));
     const { data: sub } = supabase.auth.onAuthStateChange((event, s) => {
       setSession(s);
       if (event === 'SIGNED_IN' || event === 'SIGNED_OUT' || event === 'USER_UPDATED') void load(s);
@@ -55,7 +69,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
   }, [load]);
 
   const value = useMemo<AuthState>(() => ({
-    loading, session, profile, student,
+    loading, session, profile, student, profileError,
     refresh: () => load(session),
     async signIn(username, password, remember) {
       setRemember(remember);
@@ -89,7 +103,7 @@ export function AuthProvider({ children }: { children: ReactNode }) {
       setStudent({ ...student, settings });   // optimistic: settings apply instantly
       await supabase.from('student_profiles').update({ settings }).eq('id', student.id);
     },
-  }), [loading, session, profile, student, load]);
+  }), [loading, session, profile, student, profileError, load]);
 
   return <Ctx.Provider value={value}>{children}</Ctx.Provider>;
 }

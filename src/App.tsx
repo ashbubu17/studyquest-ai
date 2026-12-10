@@ -43,9 +43,27 @@ function NotConfigured() {
   );
 }
 
+function ProfileProblem({ message }: { message: string }) {
+  const { refresh, signOut } = useAuth();
+  return (
+    <div className="grid min-h-dvh place-items-center p-6 text-center">
+      <div className="card max-w-md p-6">
+        <h1 className="h1">We couldn't load your account</h1>
+        <p className="muted mt-2">You are signed in, but the server did not return your profile. If you run this site, check that the database setup (including the API grants step in EASY-SETUP.md) was completed.</p>
+        <p className="mt-3 break-words rounded-lg bg-slate-100 p-2 text-left font-mono text-xs text-slate-600 dark:bg-slate-800 dark:text-slate-300">{message}</p>
+        <div className="mt-4 flex justify-center gap-2">
+          <button className="btn btn-primary" onClick={() => void refresh()}>Try again</button>
+          <button className="btn btn-ghost" onClick={() => void signOut()}>Log out</button>
+        </div>
+      </div>
+    </div>
+  );
+}
+
 function Guard({ children, role }: { children: ReactNode; role?: 'student' | 'guardian' | 'admin' }) {
-  const { loading, session, profile, student } = useAuth();
+  const { loading, session, profile, student, profileError } = useAuth();
   const loc = useLocation();
+  if (!loading && session && !profile && profileError) return <ProfileProblem message={profileError} />;
   if (loading || (session && !profile)) return <Spinner label="Loading your adventure…" />;
   if (!session) return <Navigate to="/login" replace state={{ from: loc.pathname }} />;
   if (role === 'admin' && profile?.role !== 'admin') return <Navigate to="/" replace />;
@@ -58,10 +76,10 @@ function Guard({ children, role }: { children: ReactNode; role?: 'student' | 'gu
 }
 
 function Root() {
-  const { loading, session, profile } = useAuth();
+  const { loading, session, profile, profileError } = useAuth();
   if (loading) return <Spinner />;
   if (!session) return <Welcome />;
-  if (!profile) return <Spinner />;
+  if (!profile) return profileError ? <ProfileProblem message={profileError} /> : <Spinner />;
   return <Navigate to={profile.role === 'guardian' ? '/guardian' : profile.role === 'admin' ? '/admin' : '/home'} replace />;
 }
 
